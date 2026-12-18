@@ -1,0 +1,10 @@
+{
+  "name": "Wetter – einfache Wetter-App",
+  "short_name": "Wetter",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#183b67",
+  "theme_color": "#172b4d",
+  "lang": "de",
+  "icons": []
+}

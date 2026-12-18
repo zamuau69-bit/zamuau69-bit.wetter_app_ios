@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172b4d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Wetter">
+  <link rel="manifest" href="manifest.json">
+  <title>Wetter</title>
+  <style>
+    :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: #fff; background: linear-gradient(160deg,#183b67 0%,#326c9c 55%,#8bb4c9 100%); }
+    main { width: min(100%, 560px); margin: 0 auto; padding: max(22px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom)); }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    h1 { font-size: 27px; margin: 8px 0 4px; letter-spacing:-.5px; }
+    .muted { color: #d7e7f2; }
+    .search { display:flex; gap:8px; margin:22px 0 18px; }
+    input { min-width:0; flex:1; border:1px solid #ffffff55; border-radius:14px; padding:13px 14px; color:white; background:#ffffff20; font-size:16px; outline:none; }
+    input::placeholder { color:#e0edf5; }
+    button { border:0; border-radius:14px; padding:12px 15px; color:#173451; background:#fff; font-weight:650; font-size:15px; }
+    button:active { transform:scale(.98); }
+    .hero { border:1px solid #ffffff38; border-radius:26px; padding:24px; background:#ffffff18; box-shadow:0 12px 34px #102e4c25; }
+    .place { font-size:19px; font-weight:650; }
+    .current { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:12px 0 4px; }
+    .temp { font-size:72px; line-height:1; font-weight:300; letter-spacing:-4px; }
+    .weather-icon { font-size:58px; }
+    .description { font-size:18px; margin-top:10px; }
+    .details { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:22px; }
+    .detail { background:#ffffff18; border-radius:16px; padding:12px 10px; }
+    .detail span { display:block; font-size:12px; color:#d7e7f2; margin-bottom:5px; }
+    .detail strong { font-size:16px; }
+    h2 { font-size:18px; margin:25px 2px 12px; }
+    .forecast { display:flex; gap:9px; overflow-x:auto; padding-bottom:6px; }
+    .day { min-width:88px; text-align:center; padding:13px 8px; border-radius:17px; background:#ffffff18; }
+    .day .ico { font-size:25px; margin:8px 0; }
+    .day small { color:#d7e7f2; }
+    #status { min-height:22px; margin:10px 2px; color:#fff; font-size:13px; }
+    footer { color:#d7e7f2; font-size:11px; margin-top:22px; line-height:1.5; }
+    @media (max-width:360px) { .temp {font-size:62px} .details {gap:5px} .detail {padding:10px 7px} }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Wetter</h1><div class="muted">Dein Wetter auf einen Blick</div></div>
+    <button id="locate" aria-label="Standort verwenden">◎ Standort</button>
+  </header>
+  <form class="search" id="searchForm">
+    <input id="cityInput" type="search" placeholder="Stadt suchen, z. B. Wien" aria-label="Stadt">
+    <button type="submit">Suchen</button>
+  </form>
+  <div id="status" role="status">Wetter wird geladen …</div>
+  <section class="hero" aria-live="polite">
+    <div class="place" id="place">—</div>
+    <div class="muted" id="updated">Aktuelle Bedingungen</div>
+    <div class="current"><div class="temp" id="temp">--°</div><div class="weather-icon" id="icon">🌤️</div></div>
+    <div class="description" id="description">—</div>
+    <div class="details">
+      <div class="detail"><span>Gefühlt</span><strong id="feels">—</strong></div>
+      <div class="detail"><span>Wind</span><strong id="wind">—</strong></div>
+      <div class="detail"><span>Luftfeuchte</span><strong id="humidity">—</strong></div>
+    </div>
+  </section>
+  <h2>Die nächsten Tage</h2>
+  <section class="forecast" id="forecast" aria-label="Wettervorhersage"></section>
+  <footer>Wetterdaten: Open-Meteo. Die App benötigt eine Internetverbindung. Standortzugriff ist optional; du kannst stattdessen eine Stadt suchen.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const weather = {
+  0:["Klarer Himmel","☀️"],1:["Überwiegend klar","🌤️"],2:["Teilweise bewölkt","⛅"],3:["Bedeckt","☁️"],
+  45:["Neblig","🌫️"],48:["Nebel","🌫️"],51:["Leichter Nieselregen","🌦️"],53:["Nieselregen","🌦️"],55:["Starker Nieselregen","🌧️"],
+  56:["Gefrierender Nieselregen","🌧️"],57:["Starker gefrierender Nieselregen","🌧️"],61:["Leichter Regen","🌦️"],63:["Regen","🌧️"],65:["Starker Regen","🌧️"],
+  66:["Gefrierender Regen","🌧️"],67:["Starker gefrierender Regen","🌧️"],71:["Leichter Schneefall","🌨️"],73:["Schneefall","❄️"],75:["Starker Schneefall","❄️"],
+  77:["Schneegriesel","❄️"],80:["Regenschauer","🌦️"],81:["Regenschauer","🌧️"],82:["Starke Regenschauer","⛈️"],85:["Schneeschauer","🌨️"],86:["Starke Schneeschauer","🌨️"],
+  95:["Gewitter","⛈️"],96:["Gewitter mit Hagel","⛈️"],99:["Starkes Gewitter mit Hagel","⛈️"]
+};
+function describe(code){return weather[code] || ["Wetterlage unbekannt","🌡️"];}
+function setStatus(message){$("status").textContent=message;}
+async function loadWeather(lat, lon, name){
+  setStatus("Wetterdaten werden geladen …");
+  try{
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5`;
+    const res=await fetch(url); if(!res.ok) throw new Error("Wetterdienst nicht erreichbar");
+    const data=await res.json(), c=data.current, [desc,ico]=describe(c.weather_code);
+    $("place").textContent=name; $("temp").textContent=Math.round(c.temperature_2m)+"°";
+    $("icon").textContent=ico; $("description").textContent=desc;
+    $("feels").textContent=Math.round(c.apparent_temperature)+"°C";
+    $("wind").textContent=Math.round(c.wind_speed_10m)+" km/h";
+    $("humidity").textContent=c.relative_humidity_2m+" %";
+    $("updated").textContent="Stand: "+new Date(c.time).toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"});
+    $("forecast").innerHTML="";
+    data.daily.time.forEach((date,i)=>{
+      const [d,e]=describe(data.daily.weather_code[i]);
+      const el=document.createElement("div"); el.className="day";
+      const day=i===0?"Heute":new Date(date+"T12:00:00").toLocaleDateString("de-AT",{weekday:"short"});
+      el.innerHTML=`<small>${day}</small><div class="ico">${e}</div><div><b>${Math.round(data.daily.temperature_2m_max[i])}°</b> / ${Math.round(data.daily.temperature_2m_min[i])}°</div><small>${d}</small>`;
+      $("forecast").appendChild(el);
+    });
+    setStatus("");
+  }catch(err){setStatus("Fehler: "+err.message+". Bitte Verbindung prüfen und erneut versuchen.");}
+}
+async function searchCity(city){
+  if(!city.trim()) return;
+  setStatus("Suche nach "+city+" …");
+  try{
+    const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(city)+"&count=1&language=de&format=json");
+    const j=await r.json(); if(!j.results?.length) throw new Error("Ort nicht gefunden");
+    const p=j.results[0]; await loadWeather(p.latitude,p.longitude,[p.name,p.admin1,p.country].filter(Boolean).join(", "));
+  }catch(e){setStatus(e.message);}
+}
+$("searchForm").addEventListener("submit",e=>{e.preventDefault();searchCity($("cityInput").value);});
+$("locate").addEventListener("click",()=>{
+  if(!navigator.geolocation){setStatus("Standort wird von diesem Browser nicht unterstützt.");return;}
+  setStatus("Standort wird ermittelt …");
+  navigator.geolocation.getCurrentPosition(
+    p=>loadWeather(p.coords.latitude,p.coords.longitude,"Dein Standort"),
+    ()=>setStatus("Standortzugriff nicht möglich. Suche stattdessen eine Stadt."),
+    {enableHighAccuracy:false,timeout:10000}
+  );
+});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+searchCity("Wien");
+</script>
+</body>
+</html>
