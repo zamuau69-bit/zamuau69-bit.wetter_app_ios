@@ -1,17 +1,18 @@
-WETTER-APP FÜR iOS
+WETTER APP – PHASE 1
 
-Dateien:
-- index.html: App-Oberfläche und Wetterlogik
-- manifest.json: Angaben zur Installation als Web-App
-- sw.js: einfacher Offline-Cache für die App-Oberfläche
+Enthalten:
+- Ortssuche mit Live-Vorschlägen über Open-Meteo Geocoding
+- iPhone-optimiertes, responsives Layout
+- Gespeicherte Orte (lokal im Browser)
+- Stündliche Vorhersage
+- Temperatur- und Luftfeuchtigkeitsdiagramm (24 Stunden)
+- Windrichtung, Windgeschwindigkeit und Böen
+- 5-Tage-Vorhersage
+- Standortbestimmung
 
 INSTALLATION AUF DEM IPHONE
-1. Lade diese Dateien auf einen Webhost, der HTTPS unterstützt (z. B. GitHub Pages).
-2. Öffne die veröffentlichte HTTPS-Adresse in Safari.
-3. Tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“.
-4. Bestätige mit „Hinzufügen“.
+1. Dateien auf einen HTTPS-Webhost laden (z. B. GitHub Pages).
+2. Die HTTPS-Adresse in Safari öffnen.
+3. Teilen -> Zum Home-Bildschirm -> Hinzufügen.
 
-Die Wetterdaten kommen von Open-Meteo; ein API-Schlüssel ist nicht nötig.
-Die Standortfunktion funktioniert nur, wenn Safari die Standortfreigabe erlaubt.
-Ohne Standortfreigabe kannst du eine Stadt über das Suchfeld auswählen.
-Für aktuelle Wetterdaten ist eine Internetverbindung erforderlich.
+Wetterdaten benötigen Internet. Favoriten werden lokal auf dem Gerät gespeichert.
