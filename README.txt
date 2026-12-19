@@ -1,18 +1,18 @@
-WETTER APP – PHASE 1
+WETTER APP – PHASE 2
 
-Enthalten:
-- Ortssuche mit Live-Vorschlägen über Open-Meteo Geocoding
-- iPhone-optimiertes, responsives Layout
-- Gespeicherte Orte (lokal im Browser)
-- Stündliche Vorhersage
-- Temperatur- und Luftfeuchtigkeitsdiagramm (24 Stunden)
-- Windrichtung, Windgeschwindigkeit und Böen
-- 5-Tage-Vorhersage
-- Standortbestimmung
+Enthält alle Funktionen aus Phase 1 plus:
+- UV-Index aktuell und Tagesmaximum
+- Sonnenaufgang, Sonnenuntergang und Tageslänge
+- Europäischer Luftqualitätsindex (EAQI)
+- PM2.5, PM10 und Ozon
+- Luftdruck, Sichtweite und Bewölkung
+- Prognostizierte Sonnenscheindauer
+- Schneefall und modellierte Schneehöhe
 
 INSTALLATION AUF DEM IPHONE
 1. Dateien auf einen HTTPS-Webhost laden (z. B. GitHub Pages).
 2. Die HTTPS-Adresse in Safari öffnen.
 3. Teilen -> Zum Home-Bildschirm -> Hinzufügen.
 
-Wetterdaten benötigen Internet. Favoriten werden lokal auf dem Gerät gespeichert.
+Die App nutzt Open-Meteo Forecast API, Air Quality API und Geocoding API.
+Für aktuelle Daten ist Internet erforderlich. Luftqualitäts- und Wetterwerte sind modellbasierte Daten und nicht überall gleich verfügbar.
